@@ -473,20 +473,35 @@ main {
     transform: scale(1.02);
 }
 
+.personagens-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 40px 0;
+    box-sizing: border-box;
+}
+
+.container-personagens {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
 .cabecalho-personagens {
     max-width: 36em;
-    margin: 0 auto 64px;
+    margin: 0 auto 40px;
     text-align: center;
     color: var(--tinta-suave);
 }
 
 .cabecalho-personagens h2 {
     font-weight: 400;
-    font-size: 48px;
+    font-size: 40px;
     line-height: 1.1;
     font-family: 'Caesar Dressing', cursive;
     color: var(--cor-primaria);
-    margin: 14px 0 20px;
+    margin: 8px 0 12px;
 
 }
 
@@ -500,12 +515,13 @@ main {
 .fichas {
     display: flex;
     flex-direction: row;
-    gap: 40px 32px;
+    gap: 32px 24px;
 }
 
 .ficha {
+    flex: 1 1 0;      /* todos com a mesma largura */
+    min-width: 0; 
     position: relative;
-    /* para a tachinha ficar presa ao card */
     padding-bottom: 26px;
     background-color: var(--papel);
     border: 4px solid var(--cor-primaria);
@@ -531,7 +547,9 @@ main {
 
 .ficha img {
     width: 100%;
+    height: 300px;
     object-fit: cover;
+    object-position: center top;
     border-bottom: 4px solid var(--cor-primaria);
     border-radius: 12px 12px 0 0;
 }
