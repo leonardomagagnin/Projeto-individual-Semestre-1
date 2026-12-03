@@ -63,6 +63,7 @@ a {
     border-radius: 50%;
     background: rgba(0, 0, 0, .18);
     color: var(--cor-secundaria);
+    
     cursor: pointer;
     transition: 0.2s;
 }

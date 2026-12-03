@@ -45,6 +45,10 @@
                 <div id="div_login"></div>
             </div>
         </div>
+        <div id="transicao">
+            <img src="./assets/gif/percy-dancando.gif" alt="Transição mágica">
+            <h2>A fronteira do acampamento se revela...</h2>
+        </div>
 
         <div class="lado-direito">
         </div>
@@ -90,9 +94,11 @@
 
                         div_login.innerHTML = `<span style="color: green;">Login realizado com sucesso!</span>`;
 
+                        document.getElementById('transicao').style.display = 'flex';
+
                         setTimeout(function () {
                             window.location = "./dashboard/mural.html";
-                        }, 2000); // apenas para exibir o loading
+                        }, 3000);
 
                     });
 

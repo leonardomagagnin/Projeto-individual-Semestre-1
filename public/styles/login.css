@@ -139,3 +139,33 @@ a {
     transform: scale(1.03  );
     background-color: #d09c43;
 }
+
+#transicao {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    background-color: #002752;
+}
+
+#transicao img {
+    width: 800px;
+    max-width: 95vw;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: 16px;
+
+    border: solid 3px var(--cor-secundaria);
+}
+
+#transicao h2 {
+    color: #FCBE56;
+    font-family: 'Caesar Dressing', cursive;
+    text-align: center;
+    margin-top: 25px;
+}

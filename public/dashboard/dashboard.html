@@ -171,184 +171,287 @@
         }
     })();
 
-    fetch('/usuarios/contarUsuarios')
-        .then(function (resposta) {
-            return resposta.json();
-        })
-        .then(function (dados) {
-            console.log(dados)
-            document.getElementById("totalUsuarios").innerText = dados[0].total
-        })
-        .catch(function (erro) {
-            console.log(erro);
-        });
 
-    fetch('/usuarios/usuariosNovos')
-        .then(function (resposta) {
-            return resposta.json();
-        })
-        .then(function (dados) {
-            console.log(dados)
-            document.getElementById("usuariosNovosNoMes").innerText = dados[0].usuariosNovosNoMes
-        })
-        .catch(function (erro) {
-            console.log(erro);
-        });
+    // Variáveis fora das funções, para sobreviverem entre as atualizações
+    let graficoChales;
+    let graficoReclamado;
+    let textoPercent = '0%'; // o plugin lê esta variável toda vez que redesenha
 
-    fetch('/chales/chalePopulado')
-        .then(function (resposta) {
-            return resposta.json();
-        })
-        .then(function (dados) {
-            console.log(dados)
-            document.getElementById("chalePopulado").innerText = dados[0].chalesOcupados
-        })
-        .catch(function (erro) {
-            console.log(erro);
-        });
+    // Altere aqui o valor em ms se quiser que o dashboard atualize mais rápido ou mais devagar
+    const INTERVALO = 10000;
 
-    fetch('/chales/chaleMaisPopuloso')
-        .then(function (resposta) {
-            return resposta.json();
-        })
-        .then(function (dados) {
-            console.log(dados)
-            document.getElementById("chalePopuloso").innerText = dados[0].divindade
-        })
-        .catch(function (erro) {
-            console.log(erro);
-        });
-
-    fetch('/chales/chaleSemSemideuses')
-        .then(function (resposta) {
-            return resposta.json();
-        })
-        .then(function (dados) {
-            console.log(dados)
-            document.getElementById("chaleSemSemideuses").innerText = dados[0].total
-        })
-        .catch(function (erro) {
-            console.log(erro);
-        });
+    // O dashboard é construído com três partes:
+    // 1. Cards com números   -> atualizarCards
+    // 2. Gráfico de chalés   -> obterDadosGraficoChales, plotarGraficoChales, atualizarGraficoChales
+    // 3. Gráfico de rosca    -> obterDadosGraficoReclamados, plotarGraficoReclamados, atualizarGraficoReclamados
 
 
+    // ---------------------------------------------------------------
+    // 1. CARDS
+    // ---------------------------------------------------------------
 
+    // Busca cada número na API, escreve no card e agenda a próxima rodada
+    function atualizarCards() {
 
-    const ctx = document.getElementById('myChart');
-
-    fetch('/usuarios/usuarioPorChale')
-        .then(function (resposta) {
-            return resposta.json();
-        })
-        .then(function (dados) {
-            let nomesChales = [];
-            let quantidadeUsuarios = [];
-
-            console.log(dados);
-
-            for (let i = 0; i < dados.length; i++) {
-                nomesChales.push(dados[i].divindade);
-                quantidadeUsuarios.push(dados[i].total)
-            }
-
-            let graficoChales = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: nomesChales,
-                    datasets: [{
-                        label: '',
-                        data: quantidadeUsuarios,
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    indexAxis: 'y',        
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {display: false} 
-                    },
-                    scales: {
-                        x: {beginAtZero: true, ticks: {precision: 0}},
-                        y: {ticks: {autoSkip: false}}
-                    }
-                }
+        fetch('/usuarios/contarUsuarios')
+            .then(function (resposta) {
+                return resposta.json();
             })
-        })
-        .catch(function (erro) {
-            console.log(erro);
+            .then(function (dados) {
+                console.log(dados)
+                document.getElementById("totalUsuarios").innerText = dados[0].total
+            })
+            .catch(function (erro) {
+                console.log(erro);
+            });
+
+        fetch('/usuarios/usuariosNovos')
+            .then(function (resposta) {
+                return resposta.json();
+            })
+            .then(function (dados) {
+                console.log(dados)
+                document.getElementById("usuariosNovosNoMes").innerText = dados[0].usuariosNovosNoMes
+            })
+            .catch(function (erro) {
+                console.log(erro);
+            });
+
+        fetch('/chales/chalePopulado')
+            .then(function (resposta) {
+                return resposta.json();
+            })
+            .then(function (dados) {
+                console.log(dados)
+                document.getElementById("chalePopulado").innerText = dados[0].chalesOcupados
+            })
+            .catch(function (erro) {
+                console.log(erro);
+            });
+
+        fetch('/chales/chaleMaisPopuloso')
+            .then(function (resposta) {
+                return resposta.json();
+            })
+            .then(function (dados) {
+                console.log(dados)
+                document.getElementById("chalePopuloso").innerText = dados[0].divindade
+            })
+            .catch(function (erro) {
+                console.log(erro);
+            });
+
+        fetch('/chales/chaleSemSemideuses')
+            .then(function (resposta) {
+                return resposta.json();
+            })
+            .then(function (dados) {
+                console.log(dados)
+                document.getElementById("chaleSemSemideuses").innerText = dados[0].total
+            })
+            .catch(function (erro) {
+                console.log(erro);
+            });
+
+        setTimeout(atualizarCards, INTERVALO);
+    }
+
+
+    // ---------------------------------------------------------------
+    // 2. GRÁFICO DE BARRAS: usuários por chalé
+    // ---------------------------------------------------------------
+
+    // Busca os dados da primeira vez e chama plotarGraficoChales
+    function obterDadosGraficoChales() {
+        fetch('/usuarios/usuarioPorChale')
+            .then(function (resposta) {
+                return resposta.json();
+            })
+            .then(function (dados) {
+                console.log(dados);
+                plotarGraficoChales(dados);
+            })
+            .catch(function (erro) {
+                console.log(`Erro no gráfico de chalés: ${erro.message}`);
+                // se a primeira busca falhar, tenta de novo
+                setTimeout(obterDadosGraficoChales, INTERVALO);
+            });
+    }
+
+    // Cria o gráfico e agenda a primeira atualização
+    function plotarGraficoChales(dados) {
+        let nomesChales = [];
+        let quantidadeUsuarios = [];
+
+        for (let i = 0; i < dados.length; i++) {
+            nomesChales.push(dados[i].divindade);
+            quantidadeUsuarios.push(dados[i].total);
+        }
+
+        graficoChales = new Chart(document.getElementById('myChart'), {
+            type: 'bar',
+            data: {
+                labels: nomesChales,
+                datasets: [{
+                    label: '',
+                    data: quantidadeUsuarios,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {display: false}
+                },
+                scales: {
+                    x: {beginAtZero: true, ticks: {precision: 0}},
+                    y: {ticks: {autoSkip: false}}
+                }
+            }
         });
 
-    const ctxPercent = document.getElementById('graficoPercent');
+        setTimeout(atualizarGraficoChales, INTERVALO);
+    }
 
-    fetch('/usuarios/percentReclamados')
-        .then(function (resposta) {
-            return resposta.json();
-        })
-        .then(function (dados) {
-            let reclamados = Number(dados[0].reclamados);
-            let naoReclamados = Number(dados[0].naoReclamados);
-            let total = reclamados + naoReclamados;
+    // Busca os dados de novo, troca no gráfico existente e repete
+    function atualizarGraficoChales() {
+        fetch('/usuarios/usuarioPorChale')
+            .then(function (resposta) {
+                return resposta.json();
+            })
+            .then(function (dados) {
+                graficoChales.data.labels = dados.map(d => d.divindade);
+                graficoChales.data.datasets[0].data = dados.map(d => d.total);
+                graficoChales.update();
+            })
+            .catch(function (erro) {
+                console.log(`Erro ao atualizar gráfico de chalés: ${erro.message}`);
+            })
+            .finally(function () {
+                // roda dando certo ou não, então o loop nunca para
+                setTimeout(atualizarGraficoChales, INTERVALO);
+            });
+    }
 
-            let percentReclamados = (reclamados / total) * 100;
-            let textoPercent = percentReclamados.toFixed(1).replace('.', ',') + '%';
-            document.getElementById("semideusReclamado").innerText = naoReclamados;
 
-            const textoCentro = {
-                id: 'textoCentro',
-                afterDraw(chart) {
-                    const {ctx, chartArea} = chart;
-                    const x = (chartArea.left + chartArea.right) / 2;
-                    const y = (chartArea.top + chartArea.bottom) / 2;
+    // ---------------------------------------------------------------
+    // 3. GRÁFICO DE ROSCA: reclamados x não reclamados
+    // ---------------------------------------------------------------
 
-                    ctx.save();
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
+    // Plugin que escreve a porcentagem no centro da rosca
+    const textoCentro = {
+        id: 'textoCentro',
+        afterDraw(chart) {
+            const {ctx, chartArea} = chart;
+            const x = (chartArea.left + chartArea.right) / 2;
+            const y = (chartArea.top + chartArea.bottom) / 2;
 
-                    // número grande
-                    ctx.font = 'normal 30px Caesar Dressing';
-                    ctx.fillStyle = '#002752';
-                    ctx.fillText(textoPercent, x, y - 10);
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
 
-                    // legenda pequena
-                    ctx.font = '16px serif';
-                    ctx.fillStyle = '#555';
-                    ctx.fillText('reclamados', x, y + 25);
+            // número grande
+            ctx.font = 'normal 30px Caesar Dressing';
+            ctx.fillStyle = '#002752';
+            ctx.fillText(textoPercent, x, y - 10);
 
-                    ctx.restore();
-                }
-            };
-            console.log(dados);
+            // legenda pequena
+            ctx.font = '16px serif';
+            ctx.fillStyle = '#555';
+            ctx.fillText('reclamados', x, y + 25);
 
-            let graficoReclamado = new Chart(ctxPercent, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Reclamados', 'Não Reclamados'],
-                    datasets: [{
-                        data: [reclamados, naoReclamados],
-                        borderWidth: 1,
-                        backgroundColor: ['#002752', '#FCBE56'],
-                    }]
-                },
-                options: {
-                    cutout: '60%',
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                padding: 16,
-                                boxWidth: 14,
-                                boxHeight: 14,
-                                font: {size: 15}
-                            }
+            ctx.restore();
+        }
+    };
+
+    // Calcula a porcentagem, atualiza o texto do centro e o card de não reclamados
+    function calcularReclamados(dados) {
+        let reclamados = Number(dados[0].reclamados);
+        let naoReclamados = Number(dados[0].naoReclamados);
+        let total = reclamados + naoReclamados;
+
+        let percentReclamados = total > 0 ? (reclamados / total) * 100 : 0; // evita NaN
+        textoPercent = percentReclamados.toFixed(1).replace('.', ',') + '%';
+        document.getElementById('semideusReclamado').innerText = naoReclamados;
+
+        return [reclamados, naoReclamados];
+    }
+
+    // Busca os dados da primeira vez e chama plotarGraficoReclamados
+    function obterDadosGraficoReclamados() {
+        fetch('/usuarios/percentReclamados')
+            .then(function (resposta) {
+                return resposta.json();
+            })
+            .then(function (dados) {
+                console.log(dados);
+                plotarGraficoReclamados(dados);
+            })
+            .catch(function (erro) {
+                console.log(`Erro no gráfico de reclamados: ${erro.message}`);
+                setTimeout(obterDadosGraficoReclamados, INTERVALO);
+            });
+    }
+
+    // Cria o gráfico e agenda a primeira atualização
+    function plotarGraficoReclamados(dados) {
+        let valores = calcularReclamados(dados);
+
+        graficoReclamado = new Chart(document.getElementById('graficoPercent'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Reclamados', 'Não Reclamados'],
+                datasets: [{
+                    data: valores,
+                    borderWidth: 1,
+                    backgroundColor: ['#002752', '#FCBE56'],
+                }]
+            },
+            options: {
+                cutout: '60%',
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 16,
+                            boxWidth: 14,
+                            boxHeight: 14,
+                            font: {size: 15}
                         }
                     }
-                },
-                plugins: [textoCentro]
-            });
-        })
-        .catch(function (erro) {
-            console.log(erro);
+                }
+            },
+            plugins: [textoCentro]
         });
 
+        setTimeout(atualizarGraficoReclamados, INTERVALO);
+    }
+
+    // Busca os dados de novo, troca no gráfico existente e repete
+    function atualizarGraficoReclamados() {
+        fetch('/usuarios/percentReclamados')
+            .then(function (resposta) {
+                return resposta.json();
+            })
+            .then(function (dados) {
+                graficoReclamado.data.datasets[0].data = calcularReclamados(dados);
+                graficoReclamado.update(); // o plugin redesenha com o novo textoPercent
+            })
+            .catch(function (erro) {
+                console.log(`Erro ao atualizar gráfico de reclamados: ${erro.message}`);
+            })
+            .finally(function () {
+                setTimeout(atualizarGraficoReclamados, INTERVALO);
+            });
+    }
+
+
+    // ---------------------------------------------------------------
+    // Inicia tudo
+    // ---------------------------------------------------------------
+    atualizarCards();
+    obterDadosGraficoChales();
+    obterDadosGraficoReclamados();
 </script>
